@@ -4,8 +4,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
 import { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { spotifyAuthApi } from '../lib/spotifyAuthApi';
 
 /**
  * Handles redirect callback from Spotify authorization.
@@ -54,27 +53,12 @@ function SpotifyCallback() {
                 return;
             }
 
-            if (!API_BASE_URL) {
-                setStatus('error');
-                console.error('API configuration missing.');
-                setMessage('Error occurred during authentication. Please try again.');
-                return;
-            }
-
             try {
                 // Exchange code for tokens via backend
-                const response = await fetch(`${API_BASE_URL}/auth/spotify/callback`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ code, code_verifier: codeVerifier }),
+                const tokens = await spotifyAuthApi.exchangeCodeForToken({
+                    code,
+                    code_verifier: codeVerifier
                 });
-
-                if (!response.ok) {
-                    const errorText = await response.text();
-                    throw new Error(errorText || `Token exchange failed: ${response.status}`);
-                }
-
-                const tokens = await response.json();
 
                 // Clean up stored PKCE parameters
                 window.localStorage.removeItem('code_verifier');
