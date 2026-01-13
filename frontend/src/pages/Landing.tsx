@@ -1,9 +1,14 @@
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
-
+import { redirectToSpotifyAuthorize } from '../utils/spotifyAuth'
 
 function Landing () {
+    const handleSubmit = async () => {
+        // Initiate Spotify Authorization Code with PKCE Flow
+        await redirectToSpotifyAuthorize();
+    }
+
     return (
         <Box
 			sx={{
@@ -30,6 +35,7 @@ function Landing () {
 					textTransform: 'none',
 					fontSize: '1rem',
 				}}
+                onClick={handleSubmit}
 			>
 				Get Started
 			</Button>
